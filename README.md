@@ -97,8 +97,17 @@ hackathon-project/
 │   ├── package.json
 │   └── vite.config.js
 ├── backend/
-│   ├── src/server.js
+│   ├── src/
+│   │   ├── planner.js
+│   │   └── server.js
 │   └── package.json
+├── netlify/
+│   └── functions/
+│       ├── health.mjs
+│       └── plans.mjs
+├── tests/
+│   └── netlify-functions.test.mjs
+├── netlify.toml
 ├── .env.example
 └── package.json
 ```
@@ -132,6 +141,24 @@ npm run build
 ```
 
 The production frontend files are written to `frontend/dist`.
+
+## Deploy to Netlify
+
+The project is configured for Netlify Functions. The shared planner in `backend/src/planner.js` is used by both the local Express API and the Netlify `health` and `plans` functions, so validation, Gemini calls, demo fallback, and budget normalization stay consistent.
+
+1. Import this repository as a new site in Netlify. Netlify reads `netlify.toml` for the build command (`npm run build:netlify`), publish directory (`frontend/dist`), Functions directory, and API routes.
+2. In the Netlify site settings, add `GEMINI_API_KEY` as an environment variable for Functions. Optionally set `GEMINI_MODEL` to choose a model; if omitted, the backend default is used. Do not add these values to frontend variables or commit them to the repository.
+3. Trigger a deploy. Netlify serves the frontend and routes `/api/plans` and `/api/health` to their corresponding functions. No separate Express server is needed in production.
+
+The Gemini key is read only in server-side code. If it is not configured, Netlify Functions return the built-in demo plan.
+
+To run the functions locally through the Netlify development proxy, install the Netlify CLI if needed and run:
+
+```bash
+npx netlify-cli dev
+```
+
+This serves the app through `http://localhost:8888`. The existing `npm run dev` command remains unchanged for local frontend-and-Express development. The function handlers can also be tested without credentials using `npm run test:functions`.
 
 ## Data and Privacy
 

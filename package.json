@@ -6,6 +6,8 @@
     "install:all": "npm install && npm install --prefix frontend && npm install --prefix backend",
     "dev": "concurrently -n FRONTEND,BACKEND -c cyan,magenta \"npm run dev --prefix frontend\" \"npm run dev --prefix backend\"",
     "build": "npm run build --prefix frontend",
+    "build:netlify": "npm install --prefix frontend && npm run build --prefix frontend",
+    "test:functions": "node --test tests/netlify-functions.test.mjs",
     "start": "npm run start --prefix backend"
   },
   "devDependencies": {
